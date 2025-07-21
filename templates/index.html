@@ -1,0 +1,46 @@
+{% extends "base_todo.html" %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-center">Your To-Do List</h2>
+
+<div class="card p-4 mb-4 shadow-sm">
+    <h4 class="mb-3">Add New Task</h4>
+    <form method="POST" action="{{ url_for('index') }}">
+        <div class="input-group mb-3">
+            <input type="text" class="form-control" name="description" placeholder="Enter new task..." aria-label="New task description" required>
+            <button class="btn btn-primary" type="submit">Add Task</button>
+        </div>
+    </form>
+</div>
+
+<div class="mb-3 text-center">
+    <a href="{{ url_for('index') }}" class="btn {% if not current_filter %}btn-primary{% else %}btn-outline-primary{% endif %} me-2">All Tasks</a>
+    <a href="{{ url_for('index', completed='false') }}" class="btn {% if current_filter == 'false' %}btn-primary{% else %}btn-outline-primary{% endif %} me-2">Pending</a>
+    <a href="{{ url_for('index', completed='true') }}" class="btn {% if current_filter == 'true' %}btn-primary{% else %}btn-outline-primary{% endif %}">Completed</a>
+</div>
+
+<h4 class="mb-3">Tasks</h4>
+{% if tasks %}
+    <ul class="list-unstyled">
+        {% for task in tasks %}
+            <li class="task-item {% if task.completed %}completed{% endif %}">
+                <span class="description flex-grow-1 {% if task.completed %}text-muted{% endif %}">{{ task.description }}</span>
+                <div>
+                    <a href="{{ url_for('toggle_completed', task_id=task.id) }}" class="btn btn-sm {% if task.completed %}btn-success{% else %}btn-outline-success{% endif %} me-2" title="Toggle Completed">
+                        <i class="fas {% if task.completed %}fa-check-square{% else %}fa-square{% endif %}"></i>
+                    </a>
+                    <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn btn-sm btn-danger" title="Delete Task" onclick="return confirm('Are you sure you want to delete this task?');">
+                        <i class="fas fa-trash-alt"></i>
+                    </a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="alert alert-info text-center" role="alert">
+        No tasks found. Try adding one!
+    </div>
+{% endif %}
+{% endblock %}
